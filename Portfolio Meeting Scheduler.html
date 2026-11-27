@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio Meeting Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1b2a3a;--mute:#5d6b7a;--line:#d5dce3;--team:#0f7b6c;--co:#6b3fa0;--head:#b86e00;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a22;--card:#1b2631;--ink:#e8edf2;--mute:#9aa8b6;--line:#2e3b48;--team:#3fc2ae;--co:#b494e6;--head:#f0b04d;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#121a22;--card:#1b2631;--ink:#e8edf2;--mute:#9aa8b6;--line:#2e3b48;--team:#3fc2ae;--co:#b494e6;--head:#f0b04d;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--epsf:#1f5fbf}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--epsf:#7db0ff}}:root[data-theme="dark"]{--epsf:#7db0ff}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:28px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.checks{display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px}.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.checks input{width:auto}
+.types button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 6px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.types button small{display:block;font-weight:400;color:var(--mute);font-size:.75rem}
+.types button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+:focus-visible{outline:3px solid var(--team);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}
+.primary{margin-top:16px;width:100%;border:0;border-radius:10px;background:var(--c);color:#fff;font:inherit;font-weight:700;padding:12px;cursor:pointer}
+.warn{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bad);color:var(--bad);font-size:.9rem}
+.filter{display:flex;gap:8px;align-items:center}
+.filter select{max-width:240px}
+.day{font-weight:700;margin:18px 0 6px;color:var(--mute);font-size:.9rem}
+.mtg{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.mtg b{display:block}
+.meta{color:var(--mute);font-size:.85rem}
+.acts{margin-top:6px;display:flex;gap:14px}
+.acts button{background:none;border:0;padding:4px 0;font:inherit;font-size:.85rem;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline}
+.acts .del{color:var(--bad)}
+.empty{color:var(--mute);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+details{margin-top:28px}
+summary{cursor:pointer;font-weight:700}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>EPSF-NMU meeting scheduler</h1>
+<p class="sub">Schedule team, company, heads and EPSF meetings for the 26/27 team.</p>
+
+<div class="types" id="types"></div>
+
+<div class="panel" id="form" style="--c:var(--team)">
+ <label for="title">Meeting title</label>
+ <input id="title" placeholder="Weekly sync">
+ <div id="pfWrap"><label for="pf">Portfolio</label><select id="pf"></select></div>
+ <div id="epWrap"><label>Which heads are meeting EPSF?</label><div class="checks" id="checks"></div></div>
+ <div class="row3">
+  <div><label for="date">Date</label><input type="date" id="date"></div>
+  <div><label for="time">Start</label><input type="time" id="time" value="10:00"></div>
+  <div><label for="dur">Length</label><select id="dur"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></div>
+ </div>
+ <label for="where">Link or room</label>
+ <input id="where" placeholder="Zoom link or conference room">
+ <label for="notes">Agenda or notes</label>
+ <textarea id="notes" rows="2"></textarea>
+ <div id="warn"></div>
+ <button class="primary" id="save">Schedule meeting</button>
+</div>
+
+<h2>Upcoming meetings</h2>
+<div class="filter"><label for="flt" style="margin:0">Show</label><select id="flt"></select></div>
+<div id="list"></div>
+
+<details>
+ <summary>Edit portfolios and heads</summary>
+ <div class="pf" id="pfEdit"></div>
+</details>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TYPES={team:{n:'Team meeting',d:'One portfolio',c:'--team'},company:{n:'Company meeting',d:'All 12 portfolios',c:'--co'},heads:{n:'Heads meeting',d:'All 12 heads',c:'--head'},epsf:{n:'EPSF meeting',d:'Chosen heads with EPSF',c:'--epsf'}};
+let portfolios=['President','Secretary general','Treasurer','Pharmacy Education Chairperson','Public health Chairperson','Local Exchange Officer','Marketing Director','External Relations Chairperson','Human Resources Chairperson','Media & Publications Chairperson','Logistics & Organizing Chairperson','Contact Person Coordinator'].map(n=>({name:'EPSF-NMU '+n+' 26/27',head:''}));
+let meetings=[],type='team';
+const $=id=>document.getElementById(id);
+function load(){try{const p=localStorage.getItem('pf2');if(p)portfolios=JSON.parse(p);const m=localStorage.getItem('mt');if(m)meetings=JSON.parse(m)}catch(e){}}
+function save(){try{localStorage.setItem('pf2',JSON.stringify(portfolios));localStorage.setItem('mt',JSON.stringify(meetings))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function setType(t){type=t;$('form').style.setProperty('--c','var('+TYPES[t].c+')');$('pfWrap').style.display=t==='team'?'block':'none';$('epWrap').style.display=t==='epsf'?'block':'none';
+ document.querySelectorAll('#types button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===t)});check()}
+function renderTypes(){$('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" data-t="${k}" style="--c:var(${v.c})" aria-pressed="${k===type}">${v.n}<small>${v.d}</small></button>`).join('');
+ document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>setType(b.dataset.t))}
+function renderSelects(){const o=portfolios.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+ const f=$('flt').value||'all';const ck=[...document.querySelectorAll('#checks input:checked')].map(x=>x.value);$('checks').innerHTML=portfolios.map((p,i)=>`<label><input type="checkbox" value="${i}" ${ck.includes(String(i))?'checked':''}>${esc(p.name)}</label>`).join('');document.querySelectorAll('#checks input').forEach(x=>x.onchange=check);$('pf').innerHTML=o;$('flt').innerHTML='<option value="all">All meetings</option>'+o;$('flt').value=f}
+function renderEdit(){$('pfEdit').innerHTML=portfolios.map((p,i)=>`<input data-i="${i}" data-k="name" value="${esc(p.name)}" aria-label="Portfolio ${i+1} name"><input data-i="${i}" data-k="head" value="${esc(p.head)}" placeholder="Head’s name" aria-label="Portfolio ${i+1} head">`).join('');
+ document.querySelectorAll('#pfEdit input').forEach(e=>e.oninput=()=>{portfolios[e.dataset.i][e.dataset.k]=e.value;save();renderSelects();renderList()})}
+function span(){const d=$('date').value,t=$('time').value;if(!d||!t)return null;const s=new Date(d+'T'+t).getTime();return[s,s+ +$('dur').value*60000]}
+function sel(){return [...document.querySelectorAll('#checks input:checked')].map(x=>+x.value)}
+function scope(m){return m.type==='team'?[m.pf]:m.type==='epsf'?(m.pfs||[]):portfolios.map((_,i)=>i)}
+function conflicts(){const s=span();if(!s)return[];const mine=type==='team'?[+$('pf').value]:type==='epsf'?sel():portfolios.map((_,i)=>i);
+ return meetings.filter(m=>m.s<s[1]&&m.e>s[0]&&scope(m).some(i=>mine.includes(i)))}
+function check(){const c=conflicts();$('warn').innerHTML=c.length?`<div class="warn">Overlaps with ${c.map(m=>esc(m.title)).join(', ')}. You can still schedule it.</div>`:''}
+function label(m){const sh=i=>(portfolios[i]?.name||'').replace('EPSF-NMU ','').replace(' 26/27','');return m.type==='team'?sh(m.pf):m.type==='epsf'?'EPSF with '+(m.pfs||[]).map(sh).join(', '):TYPES[m.type].n}
+function fmt(m){const o={hour:'numeric',minute:'2-digit'};return new Date(m.s).toLocaleTimeString([],o)+' – '+new Date(m.e).toLocaleTimeString([],o)}
+function renderList(){const f=$('flt').value,now=Date.now();
+ const l=meetings.filter(m=>m.e>=now&&(f==='all'||scope(m).includes(+f))).sort((a,b)=>a.s-b.s);
+ if(!l.length){$('list').innerHTML='<div class="empty">No upcoming meetings. Pick a type above and schedule the first one.</div>';return}
+ let h='',last='';
+ l.forEach(m=>{const d=new Date(m.s).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+  if(d!==last){h+=`<div class="day">${d}</div>`;last=d}
+  h+=`<div class="mtg" style="--c:var(${TYPES[m.type].c})"><b>${esc(m.title)}</b><span class="meta">${fmt(m)} · ${esc(label(m))}${m.where?' · '+esc(m.where):''}</span>${m.notes?`<div class="meta">${esc(m.notes)}</div>`:''}<div class="acts"><button data-copy="${m.id}">Copy invite</button><button class="del" data-del="${m.id}">Delete</button></div></div>`});
+ $('list').innerHTML=h;
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{meetings=meetings.filter(m=>m.id!==b.dataset.del);save();renderList();check();toast('Deleted')});
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const m=meetings.find(x=>x.id===b.dataset.copy);
+  const nm=i=>portfolios[i].name+(portfolios[i].head?' ('+portfolios[i].head+')':'');const who=m.type==='epsf'?'EPSF with '+(m.pfs||[]).map(nm).join(', '):m.type==='team'?nm(m.pf):m.type==='heads'?'Heads: '+portfolios.map(p=>p.head||p.name).join(', '):'All portfolios';
+  const t=`${m.title}\n${new Date(m.s).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}, ${fmt(m)}\nWho: ${who}${m.where?'\nWhere: '+m.where:''}${m.notes?'\nAgenda: '+m.notes:''}`;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Invite copied'),()=>{prompt('Copy this invite:',t)})})}
+$('save').onclick=()=>{const s=span(),title=$('title').value.trim();
+ if(!title){$('title').focus();toast('Add a meeting title');return}
+ if(!s){toast('Choose a date and start time');return}
+ if(type==='epsf'&&!sel().length){toast('Select at least one head');return}
+ meetings.push({id:String(Date.now()),type,pf:+$('pf').value,pfs:type==='epsf'?sel():[],title,s:s[0],e:s[1],where:$('where').value.trim(),notes:$('notes').value.trim()});
+ save();renderList();check();$('title').value='';$('notes').value='';toast('Meeting scheduled')};
+['date','time','dur','pf'].forEach(i=>$(i).addEventListener('input',check));
+$('flt').onchange=renderList;
+load();$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+renderTypes();renderSelects();renderEdit();setType('team');renderList();
+</script>
+</body>
+</html>
